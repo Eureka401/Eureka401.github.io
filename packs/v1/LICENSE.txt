@@ -1,0 +1,2 @@
+Text in these files comes from English Wikipedia (https://en.wikipedia.org) and is available under the Creative Commons Attribution-ShareAlike 4.0 License (https://creativecommons.org/licenses/by-sa/4.0/).
+Each <key>.json holds one unchanged Wikipedia API response ("b") for the request URL in "u"; the article's title and revision are in the response. Kyslap shows this text verbatim and credits its article on every card.
