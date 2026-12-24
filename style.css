@@ -59,6 +59,8 @@ dd { margin: 0.1rem 0 0; }
 .btn { font: inherit; min-height: 2.75rem; padding: 0.5rem 1.25rem; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); cursor: pointer; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* SHARE-01: the shared-bite page's "Open it in Kyslap" is a link drawn as the button (b/index.html). */
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 input[type="checkbox"] { width: 1.25rem; height: 1.25rem; vertical-align: -0.2rem; margin-right: 0.5rem; accent-color: var(--accent); }
 
 /* Print: a reader may print or save the policy. */

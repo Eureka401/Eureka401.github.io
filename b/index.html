@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Shared from Kyslap</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/b/card.css">
+</head>
+<body>
+<!--
+  SHARE-01: where a shared bite's Kyslap link lands when the app doesn't open it (Kyslap not installed, or a browser inside another app).
+  The link is https://eureka401.github.io/b/?k=<id> (the card stored by create_share) or, from a phone that was offline, ?d=<the card>.
+  The page redraws the card the app sent as a picture (owner, 2026-12-23: reuse the shared image, add only the Kyslap button). It shows
+  the words only after finding each sentence in the Wikipedia revision they came from, so a link made outside the app can't put words
+  under Kyslap's name. The photo and its credit come from Wikimedia Commons itself. The button follows release_stage in
+  /remote-config.json: closed test -> the testers' Google Group, then Play's opt-in page; open test or production -> Play.
+-->
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Kyslap</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+</div></header>
+<main><div class="wrap">
+<article class="share-card" id="card" aria-label="Shared card" hidden>
+  <p class="share-brand"><img src="/b/kyslap-mark.png" alt="" width="30" height="30">Kyslap</p>
+  <h1 class="share-title" id="title"></h1>
+  <figure class="share-photo" id="photo" hidden><img id="photo-img" alt=""><figcaption id="photo-credit"></figcaption></figure>
+  <p class="share-text" id="text"></p>
+  <p class="share-credit" id="text-credit"></p>
+</article>
+<p id="status" class="muted">Opening the shared bite…</p>
+<p class="share-actions"><a class="btn" id="open" href="https://play.google.com/store/apps/details?id=io.github.tsm1.kyslap">Open in Kyslap</a></p>
+<p id="testers" class="muted" hidden>Not a tester yet? <a id="group" href="https://groups.google.com/g/kyslaptesters">Join the group</a>, then <a id="optin" href="https://play.google.com/apps/testing/io.github.tsm1.kyslap">opt in</a>.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<p>Kyslap is not affiliated with or endorsed by the Wikimedia Foundation.</p>
+</div></footer>
+<script src="/delete-account-config.js"></script>
+<script src="/b/share-page.js"></script>
+</body>
+</html>

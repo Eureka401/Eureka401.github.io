@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.tsm1.kyslap",
+      "sha256_cert_fingerprints": ["22:69:AC:46:27:21:59:33:95:98:31:F7:F6:1C:33:3B:DE:E6:20:5E:16:AC:BD:91:DE:21:46:CA:90:84:F3:99"]
+    }
+  }
+]
