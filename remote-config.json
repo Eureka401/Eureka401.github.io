@@ -2,5 +2,7 @@
   "ads_enabled": true,
   "purchase_enabled": false,
   "founding_offer_open": false,
+  "discussions_public": true,
+  "terms_version": "2026-12-24",
   "release_stage": "closed"
 }
