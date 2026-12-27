@@ -10,3 +10,4 @@
 .share-text { font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; margin: 0 0 1rem; }
 .share-credit { color: var(--muted); font-size: 0.875rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin: 0; overflow-wrap: anywhere; }
 .share-actions { margin: 0 0 0.5rem; }
+.open-help { margin: 0 0 0.75rem; }

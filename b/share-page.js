@@ -12,6 +12,11 @@
     optin: "https://play.google.com/apps/testing/io.github.tsm1.kyslap",
   };
   let PACKAGE = "io.github.tsm1.kyslap";
+  // derived: the page goes to the background as soon as Android starts Kyslap's screen, before Kyslap draws, so this only has to cover
+  // the hand-off; a reader who sees nothing happen gets the next steps within about a second and a half.
+  let OPEN_WAIT_MS = 1500;
+  // derived: Chrome is a cold start more often than Kyslap's hand-off, so it gets a second more before the help shows.
+  let CHROME_WAIT_MS = 2500;
   // What Wikipedia's extract service (TextExtracts' default removal list) leaves out of an article, so the revision's page reads
   // like the text the app took the card from. Math is left out too: a card with a formula isn't shown on this page.
   let REMOVE = "table, div, figure, script, input, style, ul.gallery, .mw-editsection, sup.reference, ol.references, .error, " +
@@ -55,13 +60,38 @@
     return normalize(String(a).replace(/_/g, " ")) === normalize(String(b).replace(/_/g, " "));
   }
 
-  /** Where the button goes: the app if installed, else by release stage (owner, 2026-12-23). */
-  function buttonPlan(stage, android, here) {
+  /**
+   * Where the button goes: the app if it can take the link, else by release stage (owner, 2026-12-23). On Android, when Kyslap can't
+   * open (not installed, or a version older than build 17, which has no link handler: the closed tester's "did nothing", 2026-12-26),
+   * Chrome goes to the fallback: this same page with #open-help, which offers both an update and, in the closed test, the testers' steps,
+   * because the page can't tell a tester from anyone else.
+   */
+  function buttonPlan(stage, android, here, webview) {
     let closed = stage !== "open" && stage !== "production"; // closed unless the switch says otherwise
-    let fallback = closed ? LINKS.group : LINKS.store;
-    if (!android) return { href: fallback, testers: closed };
+    if (!android) return { href: closed ? LINKS.group : LINKS.store, testers: closed };
     let path = here.host + here.pathname + here.search;
-    return { href: "intent://" + path + "#Intent;scheme=https;package=" + PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end", testers: closed };
+    let help = "https://" + here.host + here.pathname + here.search + "#open-help";
+    // ?pkg=preview: the owner's preview build (another package) takes the button, to try it inside Instagram before a release.
+    let pkg = new URLSearchParams(here.search).get("pkg") === "preview" ? PACKAGE + ".preview" : PACKAGE;
+    let app = "intent://" + path + "#Intent;scheme=https;package=" + pkg;
+    // In an app's own browser (Instagram, Messenger: an Android WebView) a fallback would open in that same browser, so the button tries
+    // Kyslap alone; if nothing opens, the same button becomes "Continue in Chrome" (`chrome`), where an installed Kyslap opens; only then
+    // the help (SHARE-03, owner 2026-12-26: make it work there, not a help message). Each step is a tap, as Android and Chrome require.
+    // Chrome launches an app only from a tap (developer.chrome.com/docs/android/intents: not from a timer, nor a redirect), and a page an
+    // app hands it opens as a page, so the reader taps Open in Kyslap once more there; `via=app` lets that page say so.
+    let viaApp = path + (here.search ? "&" : "?") + "via=app";
+    if (webview) return { href: app + ";end", chrome: "intent://" + viaApp + "#Intent;scheme=https;package=com.android.chrome;end", testers: closed };
+    return { href: app + ";S.browser_fallback_url=" + encodeURIComponent(help) + ";end", testers: closed };
+  }
+
+  /** An Android WebView, as inside Instagram, Facebook or Messenger ("; wv)" in its user agent, Android's own marker). */
+  function isWebView(ua) {
+    return /; wv\)/.test(String(ua)) || inAppBrowser(ua);
+  }
+
+  /** The browser inside Instagram or Facebook/Messenger, which ignores a link to an app that can't open, instead of falling back. */
+  function inAppBrowser(ua) {
+    return /\b(Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger)\b/.test(String(ua));
   }
 
   function articleUrl(title) {
@@ -143,13 +173,45 @@
     }).catch(function () { /* no photo: the card stands without it */ });
   }
 
+  function showOpenHelp() {
+    document.getElementById("open-help").hidden = false;
+    document.getElementById("in-app").hidden = !inAppBrowser(navigator.userAgent);
+  }
+
   function main() {
     let q = new URLSearchParams(location.search);
     let status = document.getElementById("status");
     getJson("/remote-config.json").catch(function () { return {}; }).then(function (cfg) {
-      let plan = buttonPlan(cfg.release_stage, /Android/i.test(navigator.userAgent), location);
-      document.getElementById("open").href = plan.href;
+      let android = /Android/i.test(navigator.userAgent);
+      let plan = buttonPlan(cfg.release_stage, android, location, isWebView(navigator.userAgent));
+      let open = document.getElementById("open");
+      open.href = plan.href;
       document.getElementById("testers").hidden = !plan.testers;
+      if (location.hash === "#open-help") showOpenHelp();
+      if (!android) return;
+      // A tap must do something. When Kyslap (or Chrome) opens, this page goes to the background; when it is still on screen a moment
+      // later, the next step is offered: in an app's own browser the button turns into "Continue in Chrome" (a timer can't open an app,
+      // so the reader's next tap does), and after that, or in Chrome, the help.
+      if (new URLSearchParams(location.search).get("via") === "app" && !plan.chrome) document.getElementById("via-app").hidden = false;
+      let step = 0;
+      open.addEventListener("click", function () {
+        let wait = step === 0 ? OPEN_WAIT_MS : CHROME_WAIT_MS;
+        let timer = setTimeout(function () {
+          if (document.hidden) return;
+          if (plan.chrome && step === 0) {
+            step = 1;
+            open.href = plan.chrome;
+            open.textContent = "Continue in Chrome";
+            document.getElementById("open-chrome").hidden = false;
+          } else showOpenHelp();
+        }, wait);
+        let gone = function () {
+          if (!document.hidden) return;
+          clearTimeout(timer);
+          document.removeEventListener("visibilitychange", gone);
+        };
+        document.addEventListener("visibilitychange", gone);
+      });
     });
     loadShare(q).then(function (share) {
       if (!isShare(share)) throw new Error("no share");
@@ -176,7 +238,7 @@
     });
   }
 
-  let api = { LINKS: LINKS, normalize: normalize, isTitle: isTitle, isShare: isShare, revisionText: revisionText, verified: verified, sameTitle: sameTitle, buttonPlan: buttonPlan, focusY: focusY };
+  let api = { LINKS: LINKS, normalize: normalize, isTitle: isTitle, isShare: isShare, revisionText: revisionText, verified: verified, sameTitle: sameTitle, buttonPlan: buttonPlan, inAppBrowser: inAppBrowser, isWebView: isWebView, focusY: focusY };
   if (typeof module === "object" && module.exports) module.exports = api;
   else if (typeof document !== "undefined") main();
 })(typeof window !== "undefined" ? window : globalThis);

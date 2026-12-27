@@ -6,6 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>Shared from Kyslap</title>
+<meta property="og:site_name" content="Kyslap">
+<meta property="og:title" content="Shared from Kyslap">
+<meta property="og:image" content="https://eureka401.github.io/b/kyslap-icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/b/card.css">
 </head>
@@ -31,7 +36,13 @@
   <p class="share-credit" id="text-credit"></p>
 </article>
 <p id="status" class="muted">Opening the shared bite…</p>
+<p id="via-app" class="muted" hidden>Tap Open in Kyslap to open this bite in the app.</p>
+<p id="open-chrome" class="muted" hidden>Kyslap can’t open from inside this app. Tap Continue in Chrome, then Open in Kyslap there.</p>
 <p class="share-actions"><a class="btn" id="open" href="https://play.google.com/store/apps/details?id=io.github.tsm1.kyslap">Open in Kyslap</a></p>
+<div id="open-help" class="open-help" role="status" hidden>
+<p><strong>Kyslap didn’t open.</strong> If you have it, open Kyslap once so it can update, then tap Open in Kyslap again.</p>
+<p id="in-app" hidden>Still nothing? Open this page in your browser from the ⋮ menu, then tap Open in Kyslap.</p>
+</div>
 <p id="testers" class="muted" hidden>Not a tester yet? <a id="group" href="https://groups.google.com/g/kyslaptesters">Join the group</a>, then <a id="optin" href="https://play.google.com/apps/testing/io.github.tsm1.kyslap">opt in</a>.</p>
 </div></main>
 <footer class="site"><div class="wrap">
